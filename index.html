@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview Briefing — Seven Case Files, Told Simply</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4EFE2;
+  --paper-2:#ECE5D2;
+  --paper-3:#E4DCC6;
+  --ink:#1C2321;
+  --ink-soft:#4C5551;
+  --red:#A93B26;
+  --red-soft:rgba(169,59,38,.12);
+  --green:#2E5E4E;
+  --gold:#B98A2E;
+  --slate:#3C5B6B;
+  --line:rgba(28,35,33,.13);
+  --mono:'IBM Plex Mono',monospace;
+  --disp:'Fraunces',serif;
+  --body:'Archivo',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+::selection{background:var(--red);color:var(--paper)}
+
+/* ---------- noise overlay ---------- */
+.noise{
+  position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.055;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+
+/* ================= HEADER ================= */
+.plate{
+  background:var(--ink);color:var(--paper);
+  border-bottom:5px solid var(--red);
+  position:relative;
+}
+.plate::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(-45deg,transparent 0 14px,rgba(244,239,226,.022) 14px 15px);
+}
+.plate-in{padding:44px 0 46px;position:relative;z-index:1}
+.plate-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:#C9BFA4;text-transform:uppercase;
+  display:flex;align-items:center;gap:12px;
+}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--gold)}
+.prep-stamp{
+  font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:#D8A08F;
+  border:1.5px solid #7E4433;padding:7px 12px;transform:rotate(2.5deg);
+  text-transform:uppercase;white-space:nowrap;
+}
+h1.headline{
+  font-family:var(--disp);font-weight:560;
+  font-size:clamp(40px,6.2vw,76px);
+  line-height:1.02;letter-spacing:-.015em;max-width:900px;
+}
+h1 .mask{display:block;overflow:hidden}
+h1 .mask>span{display:block;transform:translateY(112%);animation:rise .9s cubic-bezier(.22,1,.3,1) forwards}
+h1 .mask:nth-child(2)>span{animation-delay:.12s}
+h1 em{font-style:italic;color:#D8A95B;font-weight:480}
+@keyframes rise{to{transform:translateY(0)}}
+.plate-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.mchip{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid rgba(244,239,226,.28);padding:7px 13px;color:#D9D2BC;
+}
+.mchip b{color:#E8C87A;font-weight:600}
+
+/* ---------- ticker ---------- */
+.ticker{background:var(--red);color:#F7EFE0;overflow:hidden;border-bottom:1px solid rgba(0,0,0,.2)}
+.ticker-track{display:inline-flex;white-space:nowrap;animation:tick 30s linear infinite;padding:10px 0;will-change:transform}
+.ticker span{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:0 26px;display:inline-flex;align-items:center;gap:26px}
+.ticker span::after{content:"✦";font-size:9px;opacity:.7}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ================= MAIN ================= */
+.studio{display:grid;grid-template-columns:390px 1fr;gap:44px;align-items:start;padding:52px 0 30px}
+
+/* --- index --- */
+.index{position:sticky;top:22px}
+.index-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px;padding:0 4px}
+.index-head h2{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft)}
+.index-head .count{font-family:var(--mono);font-size:11px;color:var(--red)}
+.file{
+  width:100%;text-align:left;background:transparent;border:none;cursor:pointer;
+  display:grid;grid-template-columns:44px 1fr 26px;gap:14px;align-items:center;
+  padding:17px 14px 17px 18px;border-top:1px solid var(--line);
+  position:relative;font-family:var(--body);transition:background .25s;
+}
+.file:last-of-type{border-bottom:1px solid var(--line)}
+.file::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:var(--red);transition:width .28s cubic-bezier(.22,1,.3,1);
+}
+.file:hover{background:var(--paper-2)}
+.file:hover .f-arrow{transform:translateX(5px);color:var(--red)}
+.file.active{background:var(--paper-2)}
+.file.active::before{width:4px}
+.file.active .f-title{color:var(--red)}
+.f-num{font-family:var(--mono);font-size:13px;color:var(--ink-soft);font-weight:500}
+.file.active .f-num{color:var(--red)}
+.f-title{font-family:var(--disp);font-size:18.5px;font-weight:600;line-height:1.25;letter-spacing:-.01em;display:block;transition:color .2s}
+.f-tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:7px;margin-top:5px}
+.dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.dot.slate{background:var(--slate)}.dot.green{background:var(--green)}.dot.gold{background:var(--gold)}
+.f-arrow{font-size:17px;color:var(--ink-soft);transition:transform .25s,color .25s;justify-self:end}
+.file:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.kbd-hint{margin-top:16px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink-soft);text-transform:uppercase;padding:0 4px}
+.kbd-hint b{border:1px solid var(--line);padding:1px 5px;background:var(--paper-2);font-weight:500}
+
+/* --- dossier --- */
+.dossier{min-height:640px;position:relative}
+.dossier-head{display:grid;grid-template-columns:300px 1fr;gap:30px;margin-bottom:34px;align-items:start}
+.exhibit{position:relative;overflow:hidden;border:1px solid var(--ink);background:var(--paper-3);box-shadow:6px 6px 0 rgba(28,35,33,.12)}
+.exhibit .frame{overflow:hidden;aspect-ratio:4/3}
+.exhibit img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.24) contrast(1.04);animation:breathe 16s ease-in-out infinite alternate}
+@keyframes breathe{from{transform:scale(1) translate(0,0)}to{transform:scale(1.09) translate(-1.5%,1.5%)}}
+.exhibit-cap{
+  display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;padding:9px 12px;border-top:1px solid var(--ink);color:var(--ink-soft);background:var(--paper-2);
+}
+.head-meta{position:relative;padding-top:6px}
+.case-code{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--red);font-weight:600}
+.case-title{
+  font-family:var(--disp);font-weight:620;letter-spacing:-.015em;
+  font-size:clamp(28px,3.3vw,42px);line-height:1.08;margin:10px 0 12px;
+}
+.case-title .tmask{display:block;overflow:hidden}
+.case-title .tmask>span{display:block;transform:translateY(110%);transition:transform .7s cubic-bezier(.22,1,.3,1)}
+.case-title.show .tmask>span{transform:translateY(0)}
+.case-tagline{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:9px}
+.stamp{
+  position:absolute;top:0;right:0;transform:rotate(-8deg) scale(1.7);opacity:0;
+  font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.28em;color:var(--red);
+  border:2.5px solid var(--red);padding:8px 14px 8px 18px;text-transform:uppercase;
+  box-shadow:inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--red);
+  mix-blend-mode:multiply;
+}
+.stamp.in{animation:stampIn .4s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stampIn{to{transform:rotate(-8deg) scale(1);opacity:.92}}
+
+/* ruled body */
+.dossier-body{
+  position:relative;
+  background:
+    repeating-linear-gradient(transparent 0 27px, var(--line) 27px 28px),
+    var(--paper);
+  border:1px solid var(--ink);
+  padding:34px 36px 36px 74px;
+  box-shadow:8px 8px 0 rgba(28,35,33,.10);
+}
+.dossier-body::before{
+  content:"";position:absolute;top:0;bottom:0;left:48px;width:1.5px;background:rgba(169,59,38,.5);
+}
+.sec{margin-bottom:30px;opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.3,1);transition-delay:calc(var(--i)*.09s)}
+.dossier.enter .sec{opacity:1;transform:none}
+.sec-label{
+  font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--red);margin-bottom:10px;display:flex;align-items:center;gap:10px;font-weight:600;
+}
+.sec-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec p{font-size:15.5px;line-height:28px;color:#2A322F;max-width:70ch}
+.sec p b{color:var(--ink)}
+
+.analogy{background:var(--red-soft);border-left:3px solid var(--red);padding:20px 22px;margin-top:4px}
+.analogy p{font-family:var(--disp);font-style:italic;font-weight:440;font-size:16.5px;line-height:28px;color:#4A2B20}
+.analogy .who{display:block;font-family:var(--mono);font-style:normal;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+
+.script ol{list-style:none;counter-reset:say;max-width:66ch}
+.script li{
+  counter-increment:say;line-height:28px;font-size:15.5px;padding-left:44px;position:relative;color:#2A322F;
+}
+.script li::before{
+  content:counter(say,decimal-leading-zero);position:absolute;left:0;top:0;
+  font-family:var(--mono);font-size:11px;color:var(--paper);background:var(--ink);
+  width:28px;height:28px;display:grid;place-items:center;font-weight:600;
+}
+
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.stat{border:1.5px solid var(--ink);padding:12px 18px;background:var(--paper);min-width:130px;box-shadow:3px 3px 0 rgba(28,35,33,.12)}
+.stat .v{font-family:var(--disp);font-size:25px;font-weight:620;line-height:1.1;letter-spacing:-.01em;display:block}
+.stat .l{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);display:block;margin-top:5px}
+
+.skills{display:flex;gap:9px;flex-wrap:wrap}
+.skill{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  border:1px dashed var(--ink-soft);padding:7px 13px;color:var(--ink-soft);transition:all .2s;
+}
+.skill:hover{border-style:solid;border-color:var(--green);color:var(--green);transform:translateY(-2px)}
+
+.oneliner{background:var(--ink);color:var(--paper);padding:22px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.oneliner .txt{flex:1;min-width:240px}
+.oneliner .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#D8A95B;display:block;margin-bottom:7px}
+.oneliner .quote{font-family:var(--disp);font-style:italic;font-size:16.5px;line-height:1.5;color:#EFE9D8}
+.copy-btn{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;
+  background:transparent;color:var(--paper);border:1.5px solid #EFE9D8;padding:10px 16px;transition:all .2s;
+}
+.copy-btn:hover{background:var(--paper);color:var(--ink)}
+.copy-btn.done{background:var(--green);border-color:var(--green);color:var(--paper)}
+
+/* nav */
+.dossier-nav{display:flex;justify-content:space-between;align-items:center;margin-top:26px;gap:14px;flex-wrap:wrap}
+.nav-btn{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;
+  background:var(--paper);border:1.5px solid var(--ink);padding:12px 20px;color:var(--ink);transition:all .2s;
+}
+.nav-btn:hover:not(:disabled){background:var(--ink);color:var(--paper);transform:translateY(-2px);box-shadow:3px 3px 0 rgba(28,35,33,.2)}
+.nav-btn:disabled{opacity:.35;cursor:default}
+.nav-pos{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--ink-soft)}
+.nav-pos b{color:var(--red)}
+
+/* ================= FOOTER TIPS ================= */
+.tips{border-top:1px solid var(--ink);margin-top:56px;background:var(--paper-2)}
+.tips-in{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:0}
+.tip{padding:34px 32px;border-right:1px solid var(--line);position:relative;transition:background .25s}
+.tip:last-child{border-right:none}
+.tip:hover{background:var(--paper-3)}
+.tip .tn{font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:.2em;display:block;margin-bottom:12px}
+.tip h3{font-family:var(--disp);font-size:21px;font-weight:600;margin-bottom:8px;letter-spacing:-.01em}
+.tip p{font-size:13.5px;color:var(--ink-soft);line-height:1.6}
+.foot{padding:22px 0 34px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width:1020px){
+  .studio{grid-template-columns:1fr;gap:36px}
+  .index{position:static}
+  .dossier-head{grid-template-columns:1fr}
+  .exhibit{max-width:340px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .dossier-body{padding:26px 20px 28px 20px}
+  .dossier-body::before{display:none}
+  .tips-in{grid-template-columns:1fr}
+  .tip{border-right:none;border-bottom:1px solid var(--line)}
+  .stamp{position:static;display:inline-block;margin-top:16px}
+}
+
+/* ================= REDUCED MOTION ================= */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  h1 .mask>span{transform:none}
+  .case-title .tmask>span{transform:none}
+  .sec{opacity:1;transform:none}
+  .stamp{opacity:.92;transform:rotate(-8deg) scale(1)}
+}
+</style>
+</head>
+<body>
+<div class="noise" aria-hidden="true"></div>
+
+<!-- ============ HEADER PLATE ============ -->
+<header class="plate">
+  <div class="wrap plate-in">
+    <div class="plate-top">
+      <span class="eyebrow">Interview Briefing · Cost &amp; Management Accounting</span>
+      <span class="prep-stamp">Prep copy — speak out loud</span>
+    </div>
+    <h1 class="headline">
+      <span class="mask"><span>Seven case files,</span></span>
+      <span class="mask"><span>told <em>simply.</em></span></span>
+    </h1>
+    <div class="plate-meta">
+      <span class="mchip"><b>07</b>&nbsp; achievements on file</span>
+      <span class="mchip">Click any file to brief</span>
+      <span class="mchip">Plain-English script inside</span>
+      <span class="mchip">Projects → FMCG → Credit</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack">
+    <span>Bill approval 10 days → 4 days</span>
+    <span>~4% cost error caught pre-launch</span>
+    <span>Missing milk traced to a leak, not theft</span>
+    <span>Budget held after vendor renegotiation</span>
+    <span>Data-backed break-even replaced guesswork</span>
+    <span>Freight back inside annual budget</span>
+    <span>~18% lower bad-debt provisioning</span>
+  </div>
+</div>
+
+<!-- ============ MAIN ============ -->
+<main class="wrap studio">
+
+  <!-- Index -->
+  <aside class="index" aria-label="Achievement index">
+    <div class="index-head">
+      <h2>Case files</h2>
+      <span class="count" id="indexCount">01 / 07 open</span>
+    </div>
+    <div id="fileList" role="tablist"></div>
+    <p class="kbd-hint">Keys <b>1–7</b> open files · <b>←</b> <b>→</b> to turn pages</p>
+  </aside>
+
+  <!-- Dossier -->
+  <section class="dossier" id="dossier" aria-live="polite">
+    <div class="dossier-head">
+      <figure class="exhibit">
+        <div class="frame"><img id="exImg" src="" alt="Field image for the case"></div>
+        <figcaption class="exhibit-cap"><span id="exCap">EXHIBIT A</span><span>FIELD IMAGE</span></figcaption>
+      </figure>
+      <div class="head-meta">
+        <span class="case-code" id="caseCode">CASE 01 / 07</span>
+        <h2 class="case-title" id="caseTitle"><span class="tmask"><span>—</span></span></h2>
+        <span class="case-tagline"><i class="dot" id="caseDot"></i><span id="caseTag">—</span></span>
+        <div class="stamp" id="stamp">Briefed</div>
+      </div>
+    </div>
+
+    <div class="dossier-body" id="dossierBody">
+      <div class="sec" style="--i:0">
+        <div class="sec-label">The plain-English version</div>
+        <p id="plainTxt"></p>
+      </div>
+      <div class="sec" style="--i:1">
+        <div class="sec-label">An example anyone understands</div>
+        <div class="analogy"><span class="who">Say it like this</span><p id="analogyTxt"></p></div>
+      </div>
+      <div class="sec script" style="--i:2">
+        <div class="sec-label">Your four-line script</div>
+        <ol id="scriptList"></ol>
+      </div>
+      <div class="sec" style="--i:3">
+        <div class="sec-label">The receipts</div>
+        <div class="stats" id="statsRow"></div>
+      </div>
+      <div class="sec" style="--i:4">
+        <div class="sec-label">Skills this proves</div>
+        <div class="skills" id="skillRow"></div>
+      </div>
+      <div class="sec" style="--i:5">
+        <div class="sec-label">One-sentence opener</div>
+        <div class="oneliner">
+          <div class="txt">
+            <span class="lbl">Steal this line</span>
+            <span class="quote" id="onelinerTxt"></span>
+          </div>
+          <button class="copy-btn" id="copyBtn">Copy line</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dossier-nav">
+      <button class="nav-btn" id="prevBtn">← Previous case</button>
+      <span class="nav-pos">FILE <b id="navPos">01</b> OF 07</span>
+      <button class="nav-btn" id="nextBtn">Next case →</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ PREP TIPS ============ -->
+<section class="tips">
+  <div class="wrap tips-in">
+    <div class="tip">
+      <span class="tn">PREP RULE 01</span>
+      <h3>Lead with the number</h3>
+      <p>Open every answer with the result — "10 days became 4", "provisioning dropped 18%". Numbers buy you attention; the story keeps it.</p>
+    </div>
+    <div class="tip">
+      <span class="tn">PREP RULE 02</span>
+      <h3>Tell it in beats</h3>
+      <p>Situation → what you noticed → what you did → what changed. Four beats, under 60 seconds. Then stop and let them ask follow-ups.</p>
+    </div>
+    <div class="tip">
+      <span class="tn">PREP RULE 03</span>
+      <h3>Sell the method, not just the win</h3>
+      <p>Interviewers hire the process that produced the result. Mention the checklist, the mass balance, the model — that is what is repeatable.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap foot">
+  <span>Interview prep companion · built from your résumé</span>
+  <span>Friday · 14 Aug 2026</span>
+</footer>
+
+<script>
+const CASES=[
+{
+ num:"01",
+ title:"The dashboard that caught a budget leak early",
+ tag:"Projects · Cost Control", dot:"slate", seed:"budget-variance-dashboard",
+ plain:`I built a monthly report that compared, for every cost head, what we <b>planned to spend</b> against what we <b>actually spent</b> — across all running projects at once. One month it showed material costs rising faster than the plan. Because I spotted it early, while most of the work was still ahead, there was time to sit with the vendor and renegotiate rates. The project finished inside its approved budget.`,
+ analogy:`\u201CImagine renovating a house over six months. If you only check the total at the end, nothing can be fixed. But if you review every expense every month, and in month two you notice cement is running 15% over plan, you can renegotiate with the supplier while most of the work is still ahead. That is exactly what my dashboard did — it turned an end-of-project surprise into a mid-project decision.\u201D`,
+ script:[
+  "I set up a monthly budget-vs-actual dashboard, cost head by cost head, across all concurrent projects.",
+  "One month it flagged that material costs were running above plan.",
+  "Because we caught it early, we renegotiated vendor rates and brought them back in line.",
+  "The project finished within its approved budget."
+ ],
+ stats:[{v:"MONTHLY",l:"review rhythm"},{v:"EARLY",l:"detection point"},{v:"ON BUDGET",l:"final outcome"}],
+ skills:["Variance analysis","Cost control","Vendor negotiation","Reporting design"],
+ oneliner:"I built a monthly cost-variance dashboard that caught a material overrun early enough to renegotiate vendor rates — and the project closed inside its approved budget."
+},
+{
+ num:"02",
+ title:"The checklist that cut bill approvals from 10 days to 4",
+ tag:"Projects · Subcontract Billing", dot:"slate", seed:"construction-site-billing",
+ plain:`On a project with <b>six subcontractors working at the same time</b>, each one sent us a monthly payment claim, approvals took about 10 days, and there were frequent arguments. I introduced a simple monthly checklist that matched every claim line to our own measurement records of the work actually done. Mismatches were caught instantly, approvals fell to about 4 days, and disputes dropped.`,
+ analogy:`\u201CSay a contractor hands you a large bill at month-end. Without records, you argue for days. But if you had kept a small notebook noting exactly how much tiling was completed each week, checking the bill takes minutes — and both sides agree, because the measurement is shared. My checklist was that notebook, applied monthly to all six subcontractors.\u201D`,
+ script:[
+  "We had six concurrent subcontract packages; approvals ran about 10 days and disputes were common.",
+  "I introduced a monthly checklist tying each claim line to our BOQ measurement records.",
+  "Approval turnaround came down to roughly 4 days.",
+  "Disputes fell because both sides now worked from the same numbers."
+ ],
+ stats:[{v:"10 → 4",l:"days to approve"},{v:"6",l:"packages reconciled"},{v:"FEWER",l:"billing disputes"}],
+ skills:["RA-bill reconciliation","BOQ control","Process improvement","Stakeholder management"],
+ oneliner:"I introduced a reconciliation checklist that tied subcontractor claims to measurement records — approval time dropped from 10 days to 4, and disputes came down."
+},
+{
+ num:"03",
+ title:"A tiny recipe error that would have cost 4%",
+ tag:"FMCG · Product Costing", dot:"green", seed:"yoghurt-sku-packaging",
+ plain:`Before we launched a new flavoured-yoghurt product, I checked its <b>Bill of Materials — the master recipe</b> listing everything the product consumes. I found the packaging-material quantity was entered wrong, which would have made the product's standard cost look about <b>4% lower than reality</b>. I corrected it before launch, so pricing, margin and budget decisions rested on honest numbers.`,
+ analogy:`\u201CIt is like a restaurant recipe card that says a dish uses 100 grams of cheese while the chef actually uses 150. Every plate quietly costs more than the menu assumes — and nobody catches it unless someone measures the real cooking. I measured, fixed the card, and after that the cost matched reality.\u201D`,
+ script:[
+  "Before a new yoghurt SKU launched, I audited its Bill of Materials — the product recipe.",
+  "I found the packaging-material quantity was understated.",
+  "Left alone, the standard cost would have been about 4% too low.",
+  "I corrected the BOM before launch, so pricing and margin decisions stood on real numbers."
+ ],
+ stats:[{v:"~4%",l:"cost understatement"},{v:"1 SKU",l:"launch protected"},{v:"PRE-LAUNCH",l:"correction timing"}],
+ skills:["Standard costing","BOM hygiene","Pre-launch control","Attention to detail"],
+ oneliner:"Ahead of a new SKU launch I audited the BOM and caught a packaging quantity error that would have understated standard cost by about 4%."
+},
+{
+ num:"04",
+ title:"The case of the missing milk that wasn't missing",
+ tag:"FMCG · Yield Investigation", dot:"green", seed:"dairy-plant-heat-exchanger",
+ plain:`Milk going into batches was consistently more than packed yoghurt coming out — it looked like theft. I compared batch by batch and found the shortfall was <b>identical across every shift and every operator</b>. Theft is never that uniform, so I stopped chasing the books and walked the physical process instead. I found a micro-leak in the plate heat exchanger: chilled water was silently seeping into the product during cooling, diluting it. Engineering replaced the gaskets, yield returned to standard, nobody was wrongly accused — and a hidden food-safety risk was removed too.`,
+ analogy:`\u201CIf your home water tank empties faster than expected, you do not accuse the family — you look for a leaking pipe. The water is not being stolen; it is going somewhere nobody looked. I did the same thing: instead of tracing people, I traced the milk through the process, and the pipe told the story.\u201D`,
+ script:[
+  "Input volume consistently exceeded packed output — on paper it looked like theft.",
+  "My batch-wise mass balance showed the loss was identical across all shifts and operators, which rules out theft.",
+  "So I traced the process instead of the ledgers and found a micro-leak in the cooling heat exchanger diluting the batch.",
+  "Engineering replaced the gaskets, yield normalised, no one was wrongly accused, and we removed a latent food-safety risk."
+ ],
+ stats:[{v:"ALL SHIFTS",l:"matched pattern"},{v:"0",l:"wrongful actions"},{v:"YIELD ✓",l:"back in limits"}],
+ skills:["Mass-balance analysis","Root-cause investigation","Process thinking","Cross-functional work"],
+ oneliner:"A batch-wise mass balance ruled out theft and led me to a heat-exchanger leak — fixing it restored yield, cleared the operators, and removed a food-safety risk."
+},
+{
+ num:"05",
+ title:"Break-even: from guesswork to evidence",
+ tag:"FMCG · Decision Analytics", dot:"gold", seed:"milk-production-line-analysis",
+ plain:`Break-even analysis depends on one honest input: <b>which costs stay fixed and which move with volume</b>. For our yoghurt and flavoured-milk lines, that split was based on rough assumptions. I used regression analysis on actual historical data to measure how costs really behaved, then re-ran the CVP / break-even numbers. For the first time, management saw product-level contribution margins backed by data instead of guesses.`,
+ analogy:`\u201CSuppose you are comparing two phone plans and just guess which is cheaper. Then you check real bills and separate the fixed monthly rental from the per-minute charge. Suddenly you know exactly how many minutes make each plan pay for itself. Regression did that for our costs — it split fixed from variable, so the break-even point became a defensible number.\u201D`,
+ script:[
+  "Our break-even analysis for these lines relied on rough allocation assumptions.",
+  "I applied regression to actual historical data to estimate true cost behaviour.",
+  "With that output I re-ran the CVP analysis for the yoghurt and flavoured-milk lines.",
+  "Management got a data-backed view of product-level contribution margins."
+ ],
+ stats:[{v:"2 LINES",l:"re-modelled"},{v:"FIXED/VAR",l:"split by data"},{v:"DEFENSIBLE",l:"break-even"}],
+ skills:["Cost behaviour analysis","Regression","CVP / break-even","Management reporting"],
+ oneliner:"I replaced rough allocation assumptions with regression-based cost behaviour and re-ran CVP — giving management a data-backed view of product contribution margins."
+},
+{
+ num:"06",
+ title:"Bringing freight back inside the budget",
+ tag:"Supply Chain · Logistics Cost", dot:"slate", seed:"freight-trucks-depot",
+ plain:`Our third-party freight costs were running above the approved budget. I analysed <b>where the money was actually going</b> — by route, carrier and load utilisation. Then I re-planned: routes were consolidated and optimised, and carrier rates were renegotiated. By year-end, logistics costs were back within the approved annual budget.`,
+ analogy:`\u201CIt is like a family noticing cab and fuel spend blowing past the monthly budget. They do not just try harder — they combine errands into fewer trips and agree a fixed monthly rate with one reliable driver instead of paying random fares. Same idea, at company scale: fewer empty kilometres, better rates.\u201D`,
+ script:[
+  "Budget-vs-actual showed third-party freight overspending.",
+  "I analysed it by route, carrier and load utilisation to find the leaks.",
+  "I drove a route-optimisation and carrier-renegotiation initiative.",
+  "By year-end, logistics costs were back within the approved budget."
+ ],
+ stats:[{v:"OVERSPEND",l:"flagged early"},{v:"ROUTES",l:"optimised"},{v:"IN BUDGET",l:"by year-end"}],
+ skills:["Logistics costing","Route optimisation","Carrier negotiation","Budget ownership"],
+ oneliner:"I flagged a freight overspend, drove route optimisation and carrier renegotiation, and brought logistics back within the approved budget by year-end."
+},
+{
+ num:"07",
+ title:"Spotting risky distributors before they default",
+ tag:"Commercial · Credit Risk", dot:"gold", seed:"distributor-credit-ledger",
+ plain:`We sold to distributors on credit, and bad debts kept appearing as <b>late surprises</b>. I introduced a simple credit-scoring model that rated every distributor on payment history, outstanding dues and order behaviour. High-risk accounts got flagged early — while the exposure was still small and something could be done about it. Bad-debt provisioning fell by roughly <b>18% year on year</b>.`,
+ analogy:`\u201CA bank never lends without checking a credit score first. Before this model, we extended credit largely on trust and discovered problems too late. After it, every distributor carried a score — like a health reading — so the risky ones were flagged early and we could act while the amount was still manageable.\u201D`,
+ script:[
+  "Bad debts from distributor accounts were surfacing too late to act on.",
+  "I introduced a credit-scoring model built on payment history, dues and order behaviour.",
+  "It flagged high-risk accounts early, while exposure was still small.",
+  "Bad-debt provisioning dropped about 18% year on year."
+ ],
+ stats:[{v:"~18%",l:"less provisioning"},{v:"EARLY",l:"risk flagging"},{v:"YOY",l:"sustained impact"}],
+ skills:["Credit-risk modelling","Receivables management","Early-warning design","Provisioning control"],
+ oneliner:"I introduced a distributor credit-scoring model that flagged high-risk accounts early — contributing to an estimated 18% year-on-year reduction in bad-debt provisioning."
+}
+];
+
+const $=id=>document.getElementById(id);
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const GLYPHS="ABCDEFGHKMNPRSTUVWX0123456789#%&";
+let current=0;
+
+/* scramble-decode effect */
+function scramble(el,final){
+  if(reduced){el.textContent=final;return;}
+  let frame=0;const total=final.length*2+10;
+  clearInterval(el._sc);
+  el._sc=setInterval(()=>{
+    frame++;
+    const solved=Math.floor((frame/total)*final.length);
+    let out="";
+    for(let i=0;i<final.length;i++){
+      const ch=final[i];
+      if(ch===" "||i<solved) out+=ch;
+      else out+=GLYPHS[Math.floor(Math.random()*GLYPHS.length)];
+    }
+    el.textContent=out;
+    if(frame>=total){clearInterval(el._sc);el.textContent=final;}
+  },26);
+}
+
+/* build index */
+const fileList=$("fileList");
+CASES.forEach((c,i)=>{
+  const b=document.createElement("button");
+  b.className="file";b.setAttribute("role","tab");
+  b.innerHTML=`
+    <span class="f-num">${c.num}</span>
+    <span><span class="f-title">${c.title}</span>
+    <span class="f-tag"><i class="dot ${c.dot}"></i>${c.tag}</span></span>
+    <span class="f-arrow">→</span>`;
+  b.addEventListener("click",()=>open(i));
+  fileList.appendChild(b);
+});
+
+function open(i){
+  current=i;
+  const c=CASES[i];
+  const dossier=$("dossier");
+
+  /* index state */
+  [...fileList.children].forEach((el,j)=>{
+    el.classList.toggle("active",j===i);
+    el.setAttribute("aria-selected",j===i);
+  });
+  $("indexCount").textContent=`${c.num} / 07 open`;
+  $("navPos").textContent=c.num;
+
+  /* head */
+  const codeEl=$("caseCode");
+  scramble(codeEl,`CASE ${c.num} / 07`);
+  const titleEl=$("caseTitle");
+  titleEl.classList.remove("show");
+  titleEl.querySelector("span span").textContent=c.title;
+  void titleEl.offsetWidth;
+  requestAnimationFrame(()=>titleEl.classList.add("show"));
+  $("caseTag").textContent=c.tag;
+  $("caseDot").className=`dot ${c.dot}`;
+  const st=$("stamp");st.classList.remove("in");void st.offsetWidth;
+  if(!reduced) setTimeout(()=>st.classList.add("in"),420); else st.classList.add("in");
+
+  /* exhibit image (fresh load triggers re-zoom) */
+  $("exImg").src=`https://picsum.photos/seed/${c.seed}/640/480`;
+  $("exCap").textContent=`EXHIBIT ${c.num}`;
+
+  /* body */
+  $("plainTxt").innerHTML=c.plain;
+  $("analogyTxt").innerHTML=c.analogy;
+  $("scriptList").innerHTML=c.script.map(s=>`<li>${s}</li>`).join("");
+  const sr=$("statsRow");sr.innerHTML="";
+  c.stats.forEach(s=>{
+    const d=document.createElement("div");d.className="stat";
+    d.innerHTML=`<span class="v">${s.v}</span><span class="l">${s.l}</span>`;
+    sr.appendChild(d);
+  });
+  $("skillRow").innerHTML=c.skills.map(s=>`<span class="skill">${s}</span>`).join("");
+  $("onelinerTxt").textContent=`“${c.oneliner}”`;
+  const cb=$("copyBtn");cb.textContent="Copy line";cb.classList.remove("done");
+
+  /* stagger re-entry */
+  dossier.classList.remove("enter");void dossier.offsetWidth;
+  requestAnimationFrame(()=>dossier.classList.add("enter"));
+
+  /* decode stat values */
+  if(!reduced){
+    setTimeout(()=>{
+      sr.querySelectorAll(".v").forEach((v,k)=>{
+        const t=v.textContent;
+        setTimeout(()=>scramble(v,t),k*130);
+      });
+    },350);
+  }
+
+  $("prevBtn").disabled=(i===0);
+  $("nextBtn").disabled=(i===CASES.length-1);
+
+  if(window.innerWidth<=1020) dossier.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+}
+
+$("prevBtn").addEventListener("click",()=>{if(current>0)open(current-1);});
+$("nextBtn").addEventListener("click",()=>{if(current<CASES.length-1)open(current+1);});
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"&&current<CASES.length-1)open(current+1);
+  else if(e.key==="ArrowLeft"&&current>0)open(current-1);
+  else if(/^[1-7]$/.test(e.key))open(parseInt(e.key,10)-1);
+});
+$("copyBtn").addEventListener("click",()=>{
+  const txt=CASES[current].oneliner;
+  const done=()=>{const b=$("copyBtn");b.textContent="Copied ✓";b.classList.add("done");
+    setTimeout(()=>{b.textContent="Copy line";b.classList.remove("done");},1500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(done);}
+  else{const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();document.execCommand("copy");document.body.removeChild(t);done();}
+});
+
+/* duplicate ticker for seamless loop */
+const tt=$("tickerTrack");tt.innerHTML+=tt.innerHTML;
+
+open(0);
+</script>
+</body>
+</html>
